@@ -1,5 +1,5 @@
-from fastapi import FastAPI, HTTPException, Query
-from service.products import *
+from fastapi import FastAPI, HTTPException, Query, Path
+from service.products import load_products
 
 
 app = FastAPI()
@@ -43,6 +43,35 @@ def products(name:str = Query(default=None, min_length=1,
         'offset' : offset,
         'items' : products
     }
+
+
+
+@app.get('/products/{product_id}',responses={
+        404: {"description": "Product not found",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "Product not found using id : 82869c4e-501a-4893-aa4e-f15f35d93769"
+                        }
+                    }
+                },
+            }
+        },
+    )
+def get_product_by_id(
+    product_id:str = Path(...,
+    min_length=36, max_length=36,
+    example='82869c4e-501a-4893-aa4e-f15f35d93769')
+    ):
+    product = [item for item in load_products() if item.get('id') == product_id]
+    print(product)
+    if product_id and product:
+        if len(product) == 1:
+            return product[0]
+        else:
+            return product
+    else:
+        raise HTTPException(status_code=404, detail=f'Product not found using id : {product_id}')
 
 
 
