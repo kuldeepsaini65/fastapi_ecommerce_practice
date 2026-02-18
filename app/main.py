@@ -61,7 +61,7 @@ def products(name:str = Query(default=None, min_length=1,
 def get_product_by_id(
     product_id:str = Path(...,
     min_length=36, max_length=36,
-    example='82869c4e-501a-4893-aa4e-f15f35d93769')
+    examples=['82869c4e-501a-4893-aa4e-f15f35d93769', '82869c4e-501a-4893-aa4e-f56x35d93769'])
     ):
     product = [item for item in load_products() if item.get('id') == product_id]
     print(product)
