@@ -1,8 +1,35 @@
 from uuid import UUID
-from pydantic import BaseModel, Field,AnyUrl, field_validator, model_validator
+from pydantic import BaseModel, Field,AnyUrl, field_validator, model_validator, computed_field, EmailStr
 from typing import Annotated, List, Literal, Optional
 from datetime import datetime
 
+
+class CustomerSchema(BaseModel):
+    id : UUID
+    name : Annotated[str, Field(min_length=3, max_length=50)]
+    email : EmailStr
+    website : AnyUrl
+
+    @field_validator('email', mode='after')
+    @classmethod
+    def customer_email_domain_validator(cls, value:str):
+        valid_domains = ['google.com', 'hpindia.com', 'kuldeepsaini.in']
+        customer_domain = str(value).split('@')[-1].lower()
+        if customer_domain not in valid_domains:
+            raise ValueError('Domain of this email is not supported')
+        
+        return value
+
+
+class DimensionsSchema(BaseModel):
+    length : Annotated[float, Field(ge = 0)]
+    width : Annotated[float, Field(ge = 0)]
+    height : Annotated[float, Field(ge = 0)]
+
+    @computed_field
+    @property
+    def volume_cm3(self) -> float:
+        return round(self.length * self.width * self.height,2)
 
 class ProductsSchema(BaseModel):
     id : Annotated[UUID, Field( examples=["82869c4e-501a-4893-aa4e-f56d35d93769"])]
@@ -17,6 +44,8 @@ class ProductsSchema(BaseModel):
     category : Annotated[List[str], Field(min_length=1, max_length=10, examples=[['laptop','phone']])]
     tags : Annotated[Optional[List[str]],
             Field(default=None, max_length=10)]
+    dimensions_cm : DimensionsSchema
+    customer : CustomerSchema
     image_url : Annotated[Optional[List[AnyUrl]], Field(default=None, max_length=3)]
     is_active : Annotated[bool, Field(default=False)]
     rating : Annotated[float, Field(default=4.2, ge=0, le=5)]
@@ -41,6 +70,12 @@ class ProductsSchema(BaseModel):
         if model.stock == 0 and model.is_active == True:
             raise ValueError('If Stock is 0 then is_active must be logicaly False')
         return model
+    
+    @computed_field
+    @property
+    def discounted_price(self) -> float:
+        return self.price * (1 - self.discount_percent / 100)
+
         
 
 
