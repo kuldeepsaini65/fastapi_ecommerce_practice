@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, Query, Path
 from service.products import load_products
+from schema.products import ProductsSchema
 
 
 app = FastAPI()
@@ -75,12 +76,11 @@ def get_product_by_id(
 
 
 
+@app.post('/products')
+def add_new_product(product:ProductsSchema):
+    return product
+
 
     
 
     
-
-            
-
-                
-

@@ -1,0 +1,47 @@
+from uuid import UUID
+from pydantic import BaseModel, Field,AnyUrl, field_validator, model_validator
+from typing import Annotated, List, Literal, Optional
+from datetime import datetime
+
+
+class ProductsSchema(BaseModel):
+    id : Annotated[UUID, Field( examples=["82869c4e-501a-4893-aa4e-f56d35d93769"])]
+    sku : Annotated[str, Field(examples=['XIAO-497GB-048'])]
+    name : Annotated[str, Field(min_length=3, max_length=100, description='Name of the Product')]
+    description : Annotated[str, Field(examples=['Description of Product'])]
+    stock : Annotated[int, Field( le=100, description='Stock Unit of the Products')]
+    currency : Literal['INR'] = 'INR'
+    price : Annotated[float, Field(default=0.0)]
+    discount_percent : Annotated[float, Field(default=0.5, ge=0.1, le = 70)]
+    brand : Annotated[str, Field(min_length=2, examples=['Apple', 'Samsung'])]
+    category : Annotated[List[str], Field(min_length=1, max_length=10, examples=[['laptop','phone']])]
+    tags : Annotated[Optional[List[str]],
+            Field(default=None, max_length=10)]
+    image_url : Annotated[Optional[List[AnyUrl]], Field(default=None, max_length=3)]
+    is_active : Annotated[bool, Field(default=False)]
+    rating : Annotated[float, Field(default=4.2, ge=0, le=5)]
+    created_at: datetime
+    
+    @field_validator('sku', mode='after')
+    @classmethod
+    def sku_validator(cls, value:str):
+        a = value.split('-')
+        if len(a[2]) < 3 or a[2].isdigit() == False:
+            raise ValueError('Value of sku is not valid')
+        
+        underscore_count = value.count('-')
+        if underscore_count <= 1 or underscore_count >= 3:
+            raise ValueError('_ must be at least only 2 times ')
+        
+        return value
+    
+    @model_validator(mode='after')
+    @classmethod
+    def stock_is_active(cls, model:'ProductsSchema'):
+        if model.stock == 0 and model.is_active == True:
+            raise ValueError('If Stock is 0 then is_active must be logicaly False')
+        return model
+        
+
+
+
