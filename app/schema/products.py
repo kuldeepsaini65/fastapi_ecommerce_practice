@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 from pydantic import BaseModel, Field,AnyUrl, field_validator, model_validator, computed_field, EmailStr
 from typing import Annotated, List, Literal, Optional
 from datetime import datetime
@@ -32,7 +32,7 @@ class DimensionsSchema(BaseModel):
         return round(self.length * self.width * self.height,2)
 
 class ProductsSchema(BaseModel):
-    id : Annotated[UUID, Field( examples=["82869c4e-501a-4893-aa4e-f56d35d93769"])]
+    id : UUID = uuid4()
     sku : Annotated[str, Field(examples=['XIAO-497GB-048'])]
     name : Annotated[str, Field(min_length=3, max_length=100, description='Name of the Product')]
     description : Annotated[str, Field(examples=['Description of Product'])]

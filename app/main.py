@@ -1,7 +1,8 @@
-from fastapi import FastAPI, HTTPException, Query, Path
-from service.products import load_products
+from fastapi import FastAPI, HTTPException, Query, Path, status
+from service.products import load_products, add_products, save_products
 from schema.products import ProductsSchema
-
+from uuid import uuid4, UUID
+from datetime import datetime
 
 app = FastAPI()
 
@@ -78,9 +79,30 @@ def get_product_by_id(
 
 @app.post('/products')
 def add_new_product(product:ProductsSchema):
+    product_dict = product.model_dump(mode='json')
+    product_dict['id'] = str(uuid4())
+    product_dict['created_at'] = datetime.utcnow().isoformat() + 'Z'
+
+    add_products(product_dict)
     return product
 
 
-    
 
-    
+@app.delete('/products/{id}', status_code=status.HTTP_200_OK)
+def delete_product(id: UUID):
+    products = load_products()
+
+    for idx, product in enumerate(products):
+        if product["id"] == str(id):
+            deleted_product = products.pop(idx)
+            save_products(products)
+
+            return {
+                "message": "Product deleted successfully",
+                "data": deleted_product
+            }
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Product not found with id {id}"
+    )
