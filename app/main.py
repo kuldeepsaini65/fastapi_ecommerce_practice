@@ -1,10 +1,13 @@
 from fastapi import FastAPI, HTTPException, Query, Path, status
-from service.products import load_products, add_products, save_products
-from schema.products import ProductsSchema
+from schema.products import ProductsSchema,UpdateProductsSchema
 from uuid import uuid4, UUID
 from datetime import datetime
+from service.products import (load_products, add_products,save_products,
+update_product_by_id)
+
 
 app = FastAPI()
+
 
 productss = ['apple', 'banana', 'mango']
 
@@ -88,8 +91,8 @@ def add_new_product(product:ProductsSchema):
 
 
 
-@app.delete('/products/{id}', status_code=status.HTTP_200_OK)
-def delete_product(id: UUID):
+@app.delete('/products/{id}')
+def delete_product(id: UUID = Path(...,  description="UUID of the Product")):
     products = load_products()
 
     for idx, product in enumerate(products):
@@ -106,3 +109,12 @@ def delete_product(id: UUID):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Product not found with id {id}"
     )
+
+
+@app.put('/product/{id}')
+def update_product(id:UUID = Path(..., description="UUID of Product"), payload:UpdateProductsSchema = None):
+    update_product = update_product_by_id(id, data=payload.model_dump(mode='json',exclude_unset=True))
+    return {
+        "statusCode" : status.HTTP_200_OK,
+        "data" : update_product
+        }

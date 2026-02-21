@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import List, Dict
 import json
 from schema.products import ProductsSchema
-
+from uuid import UUID
 
 
 
@@ -31,3 +31,20 @@ def add_products(product:Dict) -> Dict:
     products.append(product)
     save_products(products)
     return product
+
+
+
+def update_product_by_id(id:UUID, data:Dict):
+    product_data = [p for p in load_products() ]
+
+    for idx,p in enumerate(product_data):
+        if p.get('id') == str(id):
+            idd = idx
+            for key, value in data.items():
+                if value != None:
+                    p.update({key:value})
+
+
+            save_products(product_data)
+    
+    return p
