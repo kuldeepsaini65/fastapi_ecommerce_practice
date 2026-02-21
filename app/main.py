@@ -4,19 +4,19 @@ from uuid import uuid4, UUID
 from datetime import datetime
 from service.products import (load_products, add_products,save_products,
 update_product_by_id)
-
+from typing import Dict, List
 
 app = FastAPI()
 
 
 productss = ['apple', 'banana', 'mango']
 
-@app.get('/')
+@app.get('/', response_model=Dict)
 def home():
     return {'items': productss}
 
 
-@app.get('/products')
+@app.get('/products', response_model=Dict)
 def products(name:str = Query(default=None, min_length=1, 
                             max_length=30, description="Search Item by its name"),
             sort_by_price:bool = Query(default=False, description='If need to sort then select true'),
