@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Query, Path, status
+from fastapi import FastAPI, HTTPException, Query, Path, status, Depends
 from schema.products import ProductsSchema,UpdateProductsSchema
 from uuid import uuid4, UUID
 from datetime import datetime
@@ -9,11 +9,15 @@ from typing import Dict, List
 app = FastAPI()
 
 
-productss = ['apple', 'banana', 'mango']
 
-@app.get('/', response_model=Dict)
-def home():
-    return {'items': productss}
+def common_logic():
+    a = 56 + 4
+    return a
+
+
+@app.get('/')
+def home(dep = Depends(common_logic)):
+    return {"user":'user', 'dep':dep}
 
 
 @app.get('/products', response_model=Dict)
