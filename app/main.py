@@ -1,4 +1,5 @@
-from fastapi import FastAPI, HTTPException, Query, Path, status, Depends
+from fastapi import( FastAPI, HTTPException, Query, Path,
+ status, Depends, Request)
 from schema.products import ProductsSchema,UpdateProductsSchema
 from uuid import uuid4, UUID
 from datetime import datetime
@@ -10,13 +11,28 @@ app = FastAPI()
 
 
 
+# Middleware 
+@app.middleware(middleware_type='http')
+async def permission_checker(request:Request, call_next):
+    print('calling before ')
+    response = await call_next(request)
+    print('calling after ')
+    return response
+
+
 def common_logic():
     a = 56 + 4
     return a
 
 
+app = FastAPI()
+
+
+
+
 @app.get('/')
 def home(dep = Depends(common_logic)):
+    print('hello this is home page')
     return {"user":'user', 'dep':dep}
 
 
